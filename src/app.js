@@ -182,8 +182,10 @@ async function importFile(file) {
   view("file", "正在讀取音檔…");
   const job = worker;
   try {
+    const data = await file.arrayBuffer();
+    if (job !== worker) return;
     const context = new OfflineAudioContext(1, 1, 16000);
-    const decoded = await context.decodeAudioData(await file.arrayBuffer());
+    const decoded = await context.decodeAudioData(data);
     if (job !== worker) return;
     const x = new Float32Array(decoded.length);
     for (let i = 0; i < decoded.numberOfChannels; i++) {
@@ -196,8 +198,19 @@ async function importFile(file) {
     worker.postMessage({ type: "file", ...model, x }, [x.buffer]);
     dirty = true;
     message("轉錄中…");
-  } catch {
-    if (job === worker) view("idle", "無法解碼，請改用較短的 WAV 或 MP3。");
+  } catch (error) {
+    if (job !== worker) return;
+    const unreadable = [
+      "NotFoundError",
+      "NotReadableError",
+      "SecurityError",
+    ].includes(error.name);
+    view(
+      "idle",
+      unreadable
+        ? "讀不到這份檔案。請先存到本機，再重新選取。"
+        : "無法解碼這份檔案。請改用 WAV 或 MP3，長錄音可分段匯入。",
+    );
   }
 }
 $("drop").onclick = () => $("file").click();

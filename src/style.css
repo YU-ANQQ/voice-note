@@ -226,7 +226,13 @@ time {
   background: #f8eee4;
   border-radius: 8px;
 }
+.words {
+  min-width: 0;
+}
 .stamp {
+  flex: none;
+  white-space: nowrap;
+  min-width: calc(6ch + 12px);
   font: 14px monospace;
   color: var(--rust);
   min-height: 44px;

@@ -43,6 +43,7 @@ with sync_playwright() as p:
     assert page.evaluate('document.querySelector("dialog img").naturalWidth > 0')
     page.keyboard.press("Escape")
     if args.extended:
+        assert page.locator("#file").get_attribute("accept") is None
         for width in [320, 390, 768, 1200]:
             page.set_viewport_size({"width": width, "height": 810})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -69,6 +70,20 @@ with sync_playwright() as p:
         and download.value.path().read_text(encoding="utf-8") == expected
     )
     print("PASS cold start, guide, ASR, playback, TXT", b.version, len(expected))
+    if args.extended:
+        # Exercise the real result row with long, unbroken text before discarding it.
+        page.locator(".words").first.evaluate(
+            "(el) => el.textContent = '測試VoiceNote'.repeat(60)"
+        )
+        page.locator(".stamp").first.evaluate("(el) => el.textContent = '105:29'")
+        for width in [320, 390, 768, 990, 1366]:
+            page.set_viewport_size({"width": width, "height": 810})
+            assert page.locator("#out").evaluate("""el => {
+                const range = document.createRange();
+                range.selectNodeContents(el.querySelector('.stamp'));
+                return range.getClientRects().length === 1 && el.scrollWidth <= el.clientWidth;
+            }"""), width
+        print("PASS single-line timestamps, unfiltered file picker")
     page.click("#again")
     page.click("#mic")
     expect(page.locator("#live")).to_be_visible(timeout=10000)

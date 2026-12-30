@@ -21,7 +21,8 @@
 <section id="home">
 <h2>把聲音，寫成文字。</h2>
 <p class="privacy">語音只在你的裝置上處理，不會上傳。</p>
-<input id="file" type="file" accept="audio/*,video/*" hidden disabled>
+<!-- iPad 檔案供應者可能未標示音訊類型，選取後交由瀏覽器解碼。 -->
+<input id="file" type="file" hidden disabled>
 <button id="drop" disabled>
 <svg viewBox="0 0 48 48"><path d="M28 4H11a3 3 0 0 0-3 3v34a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3V16H28V4l12 12M15 28v2m5-7v12m5-15v18m5-13v8m5-6v4"/></svg>
 <strong><span class="desktop">拖曳或</span>選擇音檔</strong><small>MP3 · WAV · M4A 等瀏覽器支援的格式</small>
