@@ -41,8 +41,26 @@
 <button id="save" hidden>儲存錄音</button><button id="again">重新開始</button>
 </div>
 </section>
-<p role="status" id="status">準備中…</p>
+<div id="loading">
+  <progress id="loadbar" max="100" aria-label="載入 VoiceNote"></progress>
+  <span id="percent">載入中…</span>
+</div>
+<p role="status" id="status"></p>
 </main>
+<script>
+function loadStep(percent) {
+  document.getElementById("loadbar").value = percent;
+  document.getElementById("percent").textContent = "載入中 " + percent + "%";
+}
+document.addEventListener("DOMContentLoaded", () => {
+  if (!document.getElementById("loading").dataset.started) {
+    document.getElementById("loading").hidden = true;
+    document.getElementById("status").textContent = "載入中斷，請重新開啟。";
+  }
+});
+</script>
+<style>body:before { background-image: url(data:image/png;base64,@@ink@@); }</style>
+@@step@@
 <dialog id="manual" aria-label="使用說明">
 <form method="dialog"><strong>使用說明</strong><button aria-label="關閉">關閉 ×</button></form>
 <img alt="離線驗證，下載檔案、中斷網路、開啟檔案、轉錄存檔" src="data:image/png;base64,@@guide@@">
@@ -50,10 +68,11 @@
 <p>錄音時請保持畫面開啟。點時間碼回聽。關閉前請先存檔。</p>
 <details><summary>授權與來源</summary><pre>@@license@@</pre></details>
 </dialog>
+@@step@@
 <script type="text/plain" id="worker">@@worker@@</script>
 <script type="text/plain" id="wasm">@@wasm@@</script>
 <script type="text/plain" id="vad">@@vad@@</script>
-<script type="text/plain" id="zh">@@zh@@</script>
+@@zh@@
 <script>@@audio@@
 @@app@@</script>
 </body></html>

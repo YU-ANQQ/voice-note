@@ -17,10 +17,15 @@ def test_payload():
     assert b"@@" not in page
     payload = dict(
         re.findall(
-            rb'<script type="text/plain" id="(wasm|vad|zh)">([a-zA-Z0-9+/=]+)</script>',
+            rb'<script type="text/plain" id="(wasm|vad)">([a-zA-Z0-9+/=]+)</script>',
             page,
         )
     )
+    blocks = re.findall(
+        rb'<script type="text/plain" data-model>([a-zA-Z0-9+/=]+)</script>', page
+    )
+    assert all(len(block) % 4 == 0 for block in blocks)
+    payload[b"zh"] = b"".join(blocks)
     for key, path in [
         (b"wasm", "third_party/tinyasr/web/tinyasr.wasm"),
         (b"vad", "assets/silero_vad.onnx.gz"),
@@ -63,3 +68,14 @@ def test_public_files():
         if name.endswith(".gz"):
             data = gzip.decompress(data)
         assert not private.search(data), name
+
+
+def test_loading_progress():
+    page = (ROOT / "dist/VoiceNote.html").read_bytes()
+    assert page.index(b'id="loadbar"') < 16384
+    steps = list(re.finditer(rb"<script>loadStep\(([ 0-9]{3})\)</script>", page))
+    assert len(steps) > 10
+    assert steps[0].start() < len(page) // 10
+    assert steps[-1].start() > len(page) * 0.98
+    for step in steps:
+        assert int(step[1]) == 100 * step.start(1) // len(page)

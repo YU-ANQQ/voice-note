@@ -20,11 +20,9 @@ def build():
         key: (src / (key + ".js")).read_text(encoding="utf-8")
         for key in ["app", "worker", "audio"]
     }
-    parts["css"] = (
-        (src / "style.css")
-        .read_text(encoding="utf-8")
-        .replace("@@ink@@", encode((assets / "ink.png").read_bytes()))
-    )
+    parts["css"] = (src / "style.css").read_text(encoding="utf-8")
+    parts["ink"] = encode((assets / "ink.png").read_bytes())
+    parts["step"] = "<script>loadStep(##%)</script>"
     parts["guide"] = encode((assets / "guide.png").read_bytes())
     parts["license"] = html.escape(
         "\n".join(
@@ -41,12 +39,23 @@ def build():
     )
     for key, name in [("zh", "zh.tzf.gz"), ("vad", "silero_vad.onnx.gz")]:
         parts[key] = encode((assets / name).read_bytes())
+    # Inline scripts run as the parser reaches each chunk, even with no Content-Length.
+    model = parts["zh"]
+    stride = 1024 * 1024  # multiple of four so every Base64 block decodes independently
+    parts["zh"] = "".join(
+        f'<script type="text/plain" data-model>{model[i : i + stride]}</script>'
+        + parts["step"]
+        for i in range(0, len(model), stride)
+    )
     page = re.sub(
         r"@@(\w+)@@",
         lambda m: parts[m[1]],
         (src / "index.html").read_text(encoding="utf-8"),
     )
     data = page.encode()
+    # Fixed-width substitutions preserve offsets in the UTF-8 document.
+    total = len(data)
+    data = re.sub(rb"##%", lambda m: b"%3d" % (100 * m.start() // total), data)
     if len(data) >= 60_000_000 or "@@" in page or "connect-src 'none'" not in page:
         raise ValueError("Invalid bundle")
     out = ROOT / "dist/VoiceNote.html"

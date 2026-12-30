@@ -32,16 +32,23 @@ function view(next, text) {
   message(text);
 }
 async function unpack(id) {
-  const data = $(id).textContent;
-  const bytes = Uint8Array.fromBase64
-    ? Uint8Array.fromBase64(data)
-    : Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+  const blocks =
+    id === "zh" ? document.querySelectorAll("[data-model]") : [$(id)];
+  const parts = Array.from(blocks, ({ textContent }) =>
+    Uint8Array.fromBase64
+      ? Uint8Array.fromBase64(textContent)
+      : Uint8Array.from(atob(textContent), (c) => c.charCodeAt(0)),
+  );
   return new Response(
-    new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
+    new Blob(parts).stream().pipeThrough(new DecompressionStream("gzip")),
   ).arrayBuffer();
 }
 async function boot() {
-  view("init", "準備中…");
+  $("loading").dataset.started = "true";
+  $("loading").hidden = false;
+  $("loadbar").removeAttribute("value");
+  $("percent").textContent = "準備中…";
+  view("init", "");
   try {
     const [wasm, vad, buf] = await Promise.all(
       ["wasm", "vad", "zh"].map(unpack),
@@ -62,6 +69,7 @@ async function boot() {
   }
 }
 function fail() {
+  $("loading").hidden = true;
   worker?.terminate();
   worker = null;
   if (state === "init")
@@ -76,6 +84,7 @@ function receive({ data: m }) {
       fail();
       break;
     case "loaded":
+      $("loading").hidden = true;
       view(
         "idle",
         navigator.mediaDevices?.getUserMedia ? "" : "無法錄音，請選擇音檔。",

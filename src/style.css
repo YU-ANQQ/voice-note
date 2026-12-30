@@ -26,8 +26,7 @@ body:before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url(data:image/png;base64,@@ink@@) bottom center/100% auto
-    no-repeat;
+  background: bottom center/100% auto no-repeat;
   mask-image: linear-gradient(transparent 25%, black 65%);
   pointer-events: none;
 }
@@ -250,6 +249,21 @@ meter {
 }
 #again {
   margin-left: auto;
+}
+#loading {
+  width: min(280px, 90%);
+  margin: 20px auto 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--mute);
+}
+#loadbar {
+  height: 10px;
+  min-width: 0;
 }
 #status {
   display: inline-block;
