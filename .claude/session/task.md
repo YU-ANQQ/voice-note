@@ -5,3 +5,5 @@
 長段逐字稿時間碼已固定單行。選檔不依賴 MIME 篩選，交由瀏覽器解碼。WebKit 與 Chrome 已測五種寬度、AAC/M4A 有無副檔名。iPad 原生檔案選取器與實際錄音仍待確認。
 
 開頁進度以 HTML 解析位置計算，模型區塊可各自解碼。準備引擎時不顯示百分比，就緒後移除。Chrome、WebKit 已驗慢速分段載入及離線轉錄。
+
+自 v0.2.0 起使用 Apache-2.0，v0.1.0-preview 維持 GPL-3.0-or-later。GitHub Pages 使用 gh-pages 分支，index.html 與同版 Release 的 VoiceNote.html 應完全一致。

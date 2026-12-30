@@ -1,4 +1,4 @@
-// Adapted from TinyASR web/index.html for VoiceNote, 2026-12-30. GPL-3.0-or-later.
+// Adapted from TinyASR web/index.html for VoiceNote, 2026-12-30. Apache-2.0.
 async function openMic(raw, onChunk) {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: raw

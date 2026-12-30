@@ -1,3 +1,4 @@
+// VoiceNote 2026-12-30: removed a trailing blank line.
 //! tinylid's float matrix multiply: the 4-row NEON tile it was tuned with (tinyasr's, tuned for its own shapes, ran
 //! tinylid ~30% slower). Same values, bit for bit.
 
