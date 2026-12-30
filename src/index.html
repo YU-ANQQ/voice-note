@@ -14,7 +14,8 @@
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 <symbol id="voice" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></symbol>
 </defs></svg>
-<header><h1><svg><use href="#wave"/></svg>VoiceNote</h1>
+<header><div><h1><svg><use href="#wave"/></svg>VoiceNote</h1>
+<a class="credit" href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener noreferrer">Powered by TinyASR</a></div>
 <nav><a id="download" download="VoiceNote.html" hidden><svg><use href="#down"/></svg>下載離線版</a>
 <button id="help" aria-label="使用說明與授權">說明</button></nav></header>
 <main>
@@ -65,13 +66,16 @@ document.addEventListener("DOMContentLoaded", () => {
 <form method="dialog"><strong>使用說明</strong><button aria-label="關閉">關閉 ×</button></form>
 <img alt="離線驗證，下載檔案、中斷網路、開啟檔案、轉錄存檔" src="data:image/png;base64,@@guide@@">
 <p>電腦用 Chrome 或 Edge 開啟 VoiceNote.html。手機、平板請用網頁版。</p>
-<p>錄音時請保持畫面開啟。點時間碼回聽。關閉前請先存檔。</p>
-<details><summary>授權與來源</summary><a href="https://github.com/YU-ANQQ/voice-note/tree/v0.2.0" target="_blank" rel="noopener noreferrer">VoiceNote 0.2.0 原始碼</a><pre>@@license@@</pre></details>
+<p>錄音時請保持畫面開啟。點文字或時間碼回聽。關閉前請先存檔。</p>
+<details><summary>授權與來源</summary><a href="https://github.com/YU-ANQQ/voice-note" target="_blank" rel="noopener noreferrer">VoiceNote 原始碼</a><pre>@@license@@</pre></details>
 </dialog>
 @@step@@
 <script type="text/plain" id="worker">@@worker@@</script>
 <script type="text/plain" id="wasm">@@wasm@@</script>
 <script type="text/plain" id="vad">@@vad@@</script>
+<script type="text/plain" id="fast">@@fast@@</script>
+<script type="text/plain" id="para">@@para@@</script>
+@@step@@
 @@zh@@
 <script>@@audio@@
 @@app@@</script>

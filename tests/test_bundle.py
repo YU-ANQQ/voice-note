@@ -17,7 +17,7 @@ def test_payload():
     assert b"@@" not in page
     payload = dict(
         re.findall(
-            rb'<script type="text/plain" id="(wasm|vad)">([a-zA-Z0-9+/=]+)</script>',
+            rb'<script type="text/plain" id="(wasm|fast|para|vad)">([a-zA-Z0-9+/=]+)</script>',
             page,
         )
     )
@@ -28,18 +28,24 @@ def test_payload():
     payload[b"zh"] = b"".join(blocks)
     for key, path in [
         (b"wasm", "third_party/tinyasr/web/tinyasr.wasm"),
+        (b"fast", "third_party/tinyasr/web/tinyasr-relaxed.wasm"),
+        (b"para", "assets/tinypar.tpar.gz"),
         (b"vad", "assets/silero_vad.onnx.gz"),
         (b"zh", "assets/zh.tzf.gz"),
     ]:
         binary = base64.b64decode(payload[key], validate=True)
         original = (ROOT / path).read_bytes()
-        assert (gzip.decompress(binary) if key == b"wasm" else binary) == original
+        assert (
+            gzip.decompress(binary) if key in (b"wasm", b"fast") else binary
+        ) == original
     for name in ["ink", "guide"]:
         assert base64.b64encode((ROOT / f"assets/{name}.png").read_bytes()) in page
 
 
 def test_assets():
     checks = {
+        "assets/tinypar.tpar.gz": "e8b35212b43fd673de7fd86ced813fe44a2b126132a52b1c394d227e04917f4c",
+        "third_party/tinyasr/web/tinyasr-relaxed.wasm": "02f5b68c069a71596817992adfdfeb1657e979b39fdb9463c48ecbef7acf1e1d",
         "assets/zh.tzf.gz": "d3063b238c5644c5eeefeb4846a696ed7f7745737008e123f8d57e6795f3bbb3",
         "assets/silero_vad.onnx.gz": "f6cc71cfaeca7a04cef97f1dcc7a0fe548e9cd58ad559661aa83ca4b2683bdbc",
         "third_party/tinyasr/web/tinyasr.wasm": "feaf674f85b66ff80243397f3c10f103d5eef92ffae277490601ea45af2eb0e7",

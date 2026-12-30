@@ -7,3 +7,5 @@
 開頁進度以 HTML 解析位置計算，模型區塊可各自解碼。準備引擎時不顯示百分比，就緒後移除。Chrome、WebKit 已驗慢速分段載入及離線轉錄。
 
 自 v0.2.0 起使用 Apache-2.0，v0.1.0-preview 維持 GPL-3.0-or-later。GitHub Pages 使用 gh-pages 分支，index.html 與同版 Release 的 VoiceNote.html 應完全一致。
+
+已整合 TinyASR Relaxed SIMD、標準 SIMD 備援、TinyPar、點詞回聽和匯入檔的轉錄倍速。TXT 保留模型換行與分段。兩種引擎結果可能略有不同。網頁及 README 明示 TinyASR 來源。新版已在 Linux Chrome、WebKit 測試，尚待 Windows、實體 iPad 驗證與發行。

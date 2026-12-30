@@ -43,6 +43,10 @@ async function unpack(id) {
     new Blob(parts).stream().pipeThrough(new DecompressionStream("gzip")),
   ).arrayBuffer();
 }
+async function engine() {
+  const fast = await unpack("fast");
+  return WebAssembly.validate(fast) ? fast : unpack("wasm");
+}
 async function boot() {
   $("loading").dataset.started = "true";
   $("loading").hidden = false;
@@ -50,9 +54,12 @@ async function boot() {
   $("percent").textContent = "準備中…";
   view("init", "");
   try {
-    const [wasm, vad, buf] = await Promise.all(
-      ["wasm", "vad", "zh"].map(unpack),
-    );
+    const [wasm, vad, buf, para] = await Promise.all([
+      engine(),
+      unpack("vad"),
+      unpack("zh"),
+      unpack("para"),
+    ]);
     const url = URL.createObjectURL(
       new Blob([$("worker").textContent], { type: "text/javascript" }),
     );
@@ -62,7 +69,7 @@ async function boot() {
     });
     worker.onmessage = receive;
     worker.onerror = fail;
-    worker.postMessage({ type: "init", wasm, vad }, [wasm, vad]);
+    worker.postMessage({ type: "init", wasm, vad, para }, [wasm, vad, para]);
     worker.postMessage({ type: "model", ...model, buf }, [buf]);
   } catch {
     fail();
@@ -107,43 +114,68 @@ function receive({ data: m }) {
         }
         if (e.type === "partial") pending = [...e.open, ...e.tail];
       }
-      if (changed) render();
+      if (changed) render(false);
       updateDraft(pending);
       break;
     }
     case "filedone":
-    case "stopped":
+    case "stopped": {
       render();
+      const speed =
+        m.rtf > 0 && Number.isFinite(1 / m.rtf)
+          ? " · " + (1 / m.rtf).toFixed(1) + "× 即時速度"
+          : "";
       view(
         "done",
-        words.length ? "轉錄完成，關閉前請存檔。" : "未辨識到語音。",
+        words.length
+          ? "轉錄完成" + speed + "，關閉前請存檔。"
+          : "未辨識到語音。",
       );
       break;
+    }
   }
 }
-function render() {
+function render(playable = true) {
   const fragment = document.createDocumentFragment();
-  let line, span, start;
+  let line,
+    span,
+    start,
+    previous,
+    separator = "";
   for (const w of words) {
     if (!w.text.trim()) {
-      span = null;
+      if (w.text.includes("\n"))
+        separator = w.text.includes("\n\n") ? "\n\n" : "\n";
       continue;
     }
-    if (!span || w.start - start >= 18) {
+    // Keep time anchors near sentence boundaries without forcing TXT paragraphs.
+    const anchor = w.start - start >= 18 && /[。！？.!?]$/u.test(previous);
+    if (!span || separator || anchor) {
       start = w.start;
       line = document.createElement("p");
       const button = document.createElement("button");
       button.className = "stamp";
       button.textContent = time(start);
       button.dataset.time = start;
-      button.disabled = !player.src;
+      button.disabled = !playable || !player.src;
       button.setAttribute("aria-label", "從 " + time(start) + " 回聽");
       span = document.createElement("span");
       span.className = "words";
+      if (separator === "\n\n") line.className = "paragraph";
+      span.dataset.before = separator || (previous && !w.join ? " " : "");
+      separator = "";
       line.append(button, span);
       fragment.append(line);
     }
-    span.append((span.hasChildNodes() && !w.join ? " " : "") + w.text);
+    previous = w.text;
+    if (span.hasChildNodes() && !w.join) span.append(" ");
+    if (playable && player.src) {
+      const token = document.createElement("span");
+      token.className = "token";
+      token.dataset.time = w.start;
+      token.textContent = w.text;
+      span.append(token);
+    } else span.append(w.text);
   }
   out.replaceChildren(fragment);
   if (follow) out.scrollTop = out.scrollHeight;
@@ -163,7 +195,9 @@ function updateDraft(pending) {
 out.onscroll = () =>
   (follow = out.scrollHeight - out.scrollTop - out.clientHeight < 48);
 out.onclick = async (e) => {
-  if (!e.target.matches(".stamp")) return;
+  if (state !== "done" || !player.src || !e.target.matches(".stamp,.token"))
+    return;
+  if (e.target.matches(".token") && !window.getSelection()?.isCollapsed) return;
   player.currentTime = Number(e.target.dataset.time);
   try {
     await player.play();
@@ -285,7 +319,10 @@ function stopRecording() {
 }
 $("stop").onclick = stopRecording;
 const text = () =>
-  Array.from(out.querySelectorAll(".words"), (s) => s.textContent).join("\n\n");
+  Array.from(
+    out.querySelectorAll(".words"),
+    (s) => s.dataset.before + s.textContent,
+  ).join("");
 function download(blob, name) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

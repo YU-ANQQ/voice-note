@@ -17,3 +17,5 @@ cd third_party/tinyasr/web/wasm
 CARGO_PROFILE_RELEASE_TRIM_PATHS=all RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-unknown-unknown
 cp target/wasm32-unknown-unknown/release/tinyasr_web.wasm ../tinyasr.wasm
 ```
+
+加速版使用相同指令，將 `+simd128` 換成 `+simd128,+relaxed-simd`，輸出另存為 `../tinyasr-relaxed.wasm`。兩版都內嵌，瀏覽器無法驗證加速版時使用一般版。兩條運算路徑的辨識結果可能略有差異。TinyPar 取自同一上游版本的 `models/tinypar.tpar.gz`。

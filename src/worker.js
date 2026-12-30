@@ -41,7 +41,7 @@ function withPcm(a, f) {
     x.tinyasr_dealloc(p, a.length * 4);
   }
 }
-let vad;
+let vad, para;
 
 function load(file, buf) {
   if (models[file]) return;
@@ -54,6 +54,12 @@ function load(file, buf) {
   const e = str(err);
   x.tinyasr_dealloc(err, 256);
   if (!m) throw new Error(e || "could not load " + file);
+  const block = put(para);
+  const error = x.tinyasr_alloc(256);
+  const ok = x.tinyasr_set_para(m, ...block, error, 256);
+  free(block);
+  x.tinyasr_dealloc(error, 256);
+  if (!ok) console.warn("TinyPar unavailable");
   models[file] = m;
 }
 function create(make, lang) {
@@ -88,6 +94,7 @@ onmessage = async (ev) => {
   try {
     if (m.type === "init") {
       vad = new Uint8Array(m.vad);
+      para = new Uint8Array(m.para);
       x = instantiate(m);
       postMessage({ type: "ready" });
     } else if (m.type === "model") {

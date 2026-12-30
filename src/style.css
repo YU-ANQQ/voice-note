@@ -357,3 +357,24 @@ summary {
     font-size: 13px;
   }
 }
+.credit {
+  font-size: 12px;
+  min-height: 24px;
+  padding: 0;
+  color: var(--mute);
+  background: none;
+  border: none;
+  white-space: nowrap;
+}
+#out p.paragraph {
+  margin-top: 1.5em;
+}
+.token {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .token:hover {
+    color: var(--rust);
+    text-decoration: underline;
+  }
+}

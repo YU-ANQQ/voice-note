@@ -30,14 +30,14 @@ def build():
             for f in ["THIRD_PARTY_NOTICES.md", "LICENSE"]
         )
     )
-    parts["wasm"] = encode(
-        gzip.compress(
-            (ROOT / "third_party/tinyasr/web/tinyasr.wasm").read_bytes(),
-            compresslevel=5,
-            mtime=0,
-        )
-    )
-    for key, name in [("zh", "zh.tzf.gz"), ("vad", "silero_vad.onnx.gz")]:
+    for key, name in [("wasm", "tinyasr.wasm"), ("fast", "tinyasr-relaxed.wasm")]:
+        data = (ROOT / "third_party/tinyasr/web" / name).read_bytes()
+        parts[key] = encode(gzip.compress(data, compresslevel=5, mtime=0))
+    for key, name in [
+        ("zh", "zh.tzf.gz"),
+        ("vad", "silero_vad.onnx.gz"),
+        ("para", "tinypar.tpar.gz"),
+    ]:
         parts[key] = encode((assets / name).read_bytes())
     # Inline scripts run as the parser reaches each chunk, even with no Content-Length.
     model = parts["zh"]

@@ -58,19 +58,33 @@ with sync_playwright() as p:
         print("PASS layout, bad file, cancel, restart")
     page.set_input_files("#file", sample)
     expect(page.locator("#status")).to_contain_text("轉錄完成", timeout=150000)
+    expect(page.locator("#status")).to_contain_text("×")
+    page.locator(".token").first.click()
+    expect(page.locator("audio")).to_have_js_property("paused", False)
+    page.locator("audio").evaluate("(a)=>a.pause()")
     page.locator(".stamp").first.click()
     expect(page.locator("audio")).to_have_js_property("paused", False)
     expect(page.locator("audio")).not_to_have_js_property("currentTime", 0)
     page.locator("audio").evaluate("(a)=>a.pause()")
     with page.expect_download() as download:
         page.click("#txt")
-    expected = "\n\n".join(page.locator(".words").all_text_contents())
+    expected = page.evaluate("""() => words.map((w, i) =>
+        (i && !w.join && w.text.trim() && words[i-1].text.trim() ? " " : "") + w.text
+    ).join("")""")
     assert (
         expected.strip()
         and download.value.path().read_text(encoding="utf-8") == expected
     )
     print("PASS cold start, guide, ASR, playback, TXT", b.version, len(expected))
     if args.extended:
+        page.evaluate(r"""() => {
+            words = ["甲。", "乙。", "\n", "丙。", "\n\n", "丁。"].map(
+                (text, i) => ({text, start: i * 20, join: true}));
+            render();
+        }""")
+        assert page.evaluate("text()") == "甲。乙。\n丙。\n\n丁。"
+        assert page.locator(".paragraph").count() == 1
+        print("PASS word replay, speed, line and paragraph breaks")
         # Exercise the real result row with long, unbroken text before discarding it.
         page.locator(".words").first.evaluate(
             "(el) => el.textContent = '測試VoiceNote'.repeat(60)"
@@ -102,6 +116,18 @@ with sync_playwright() as p:
     wav = download.value.path().read_bytes()
     assert wav.startswith(b"RIFF") and len(wav) > 32000
     print("PASS live text, pause, resume, stop, WAV")
+    if args.extended:
+        page.click("#again")
+        page.add_init_script("WebAssembly.validate = () => false")
+        page.reload()
+        expect(page.locator("#file")).to_be_enabled(timeout=16000)
+        page.set_input_files("#file", sample)
+        expect(page.locator("#status")).to_contain_text("轉錄完成", timeout=150000)
+        page.locator(".token").first.evaluate(
+            "e => {getSelection().selectAllChildren(e); e.click()}"
+        )
+        expect(page.locator("audio")).to_have_js_property("paused", True)
+        print("PASS standard SIMD fallback and text selection")
     b.close()
     assert not errors, errors[:3]
     print("PASS no HTTP(S) requests or console errors")
