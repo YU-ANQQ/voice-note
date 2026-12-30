@@ -21,6 +21,7 @@ def build():
         for key in ["app", "worker", "audio"]
     }
     parts["css"] = (src / "style.css").read_text(encoding="utf-8")
+    parts["github"] = encode((assets / "github.svg").read_bytes())
     parts["ink"] = encode((assets / "ink.png").read_bytes())
     parts["step"] = "<script>loadStep(##%)</script>"
     parts["guide"] = encode((assets / "guide.png").read_bytes())

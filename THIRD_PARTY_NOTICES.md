@@ -2,6 +2,7 @@ VoiceNote · Apache-2.0
 2026-12-30。介面、離線封裝及音訊工作流程經修改。
 TinyASR 程式、WebAssembly、中文模型、TinyPar 分段模型與網頁範例（Apache-2.0）
 https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+GitHub Invertocat © GitHub, Inc. https://brand.github.com/foundations/logo
 模型來源 https://huggingface.co/TelegramMessenger/TinyASR
 上游所列主要訓練資料 YODAS v3（ESPnet, CC BY 3.0）
 https://huggingface.co/datasets/espnet/yodas3

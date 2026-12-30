@@ -39,6 +39,9 @@ with sync_playwright() as p:
     page.on("dialog", lambda d: d.accept())
     page.goto(html.as_uri())
     expect(page.locator("#file")).to_be_enabled(timeout=16000)
+    repo = page.locator("#repo")
+    expect(repo).to_have_attribute("href", "https://github.com/YU-ANQQ/voice-note")
+    assert repo.locator("img").evaluate("img => img.naturalWidth > 0")
     page.click("#help")
     assert page.evaluate('document.querySelector("dialog img").naturalWidth > 0')
     page.keyboard.press("Escape")
@@ -46,6 +49,7 @@ with sync_playwright() as p:
         assert page.locator("#file").get_attribute("accept") is None
         for width in [320, 390, 768, 1200]:
             page.set_viewport_size({"width": width, "height": 810})
+            expect(repo.locator("img")).to_be_visible()
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         page.set_input_files(
             "#file", {"name": "bad.wav", "mimeType": "audio/wav", "buffer": b"bad"}

@@ -8,4 +8,6 @@
 
 自 v0.2.0 起使用 Apache-2.0，v0.1.0-preview 維持 GPL-3.0-or-later。GitHub Pages 使用 gh-pages 分支，index.html 與同版 Release 的 VoiceNote.html 應完全一致。
 
-已整合 TinyASR Relaxed SIMD、標準 SIMD 備援、TinyPar、點詞回聽和匯入檔的轉錄倍速。TXT 保留模型換行與分段。兩種引擎結果可能略有不同。網頁及 README 明示 TinyASR 來源。新版已在 Linux Chrome、WebKit 測試，尚待 Windows、實體 iPad 驗證與發行。
+已整合 TinyASR Relaxed SIMD、標準 SIMD 備援、TinyPar、點詞回聽和匯入檔的轉錄倍速。TXT 保留模型換行與分段。兩種引擎結果可能略有不同。網頁及 README 明示 TinyASR 來源。新版已在 Linux Chrome、WebKit 測試，Windows 11 VM Chrome 與 Edge 已驗離線匯入、點詞回聽與 TXT。實體 iPad 待驗。
+
+頁首 GitHub 圖示連向 VoiceNote 專案。TinyASR 來源連結保留在標題下。即時錄音使用原版引擎，未納入上游 #77。
