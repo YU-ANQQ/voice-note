@@ -41,7 +41,7 @@ async function unpack(id) {
   ).arrayBuffer();
 }
 async function boot() {
-  view("init", "正在準備本機辨識…");
+  view("init", "準備中…");
   try {
     const [wasm, vad, buf] = await Promise.all(
       ["wasm", "vad", "zh"].map(unpack),
@@ -65,10 +65,10 @@ function fail() {
   worker?.terminate();
   worker = null;
   if (state === "init")
-    return message("無法啟動，請確認檔案完整並使用新版 Chrome 或 Edge。");
+    return message("無法啟動。請用新版 Chrome 或 Edge 重開。");
   if (recording) finishAudio();
   render();
-  view("done", "辨識中斷，請先保存可用的文字或錄音。");
+  view("done", "轉錄中斷，請先存檔。");
 }
 function receive({ data: m }) {
   switch (m.type) {
@@ -78,9 +78,7 @@ function receive({ data: m }) {
     case "loaded":
       view(
         "idle",
-        navigator.mediaDevices?.getUserMedia
-          ? ""
-          : "這個環境無法錄音，請選擇音檔。",
+        navigator.mediaDevices?.getUserMedia ? "" : "無法錄音，請選擇音檔。",
       );
       break;
     case "progress":
@@ -109,9 +107,7 @@ function receive({ data: m }) {
       render();
       view(
         "done",
-        words.length
-          ? "轉錄完成 · 點時間碼回聽，離開前請先存檔。"
-          : "已完成，沒有辨識到語音。",
+        words.length ? "轉錄完成，關閉前請存檔。" : "未辨識到語音。",
       );
       break;
   }
@@ -163,7 +159,7 @@ out.onclick = async (e) => {
   try {
     await player.play();
   } catch {
-    message("無法回放，請確認瀏覽器支援此音訊格式。");
+    message("瀏覽器無法播放此音檔。");
   }
 };
 player.ontimeupdate = () => {
@@ -179,7 +175,7 @@ async function importFile(file) {
   if (state !== "idle" || !file) return;
   $("name").textContent = file.name;
   $("progress").value = 0;
-  view("file", "正在讀取音檔…");
+  view("file", "讀取中…");
   const job = worker;
   try {
     const data = await file.arrayBuffer();
@@ -208,8 +204,8 @@ async function importFile(file) {
     view(
       "idle",
       unreadable
-        ? "讀不到這份檔案。請先存到本機，再重新選取。"
-        : "無法解碼這份檔案。請改用 WAV 或 MP3，長錄音可分段匯入。",
+        ? "讀取失敗，請先存到本機再試。"
+        : "無法解碼。請試 WAV、MP3 或分段匯入。",
     );
   }
 }
@@ -232,7 +228,7 @@ $("cancel").onclick = () => {
   worker.terminate();
   worker = null;
   render();
-  view("done", "已取消，保留已完成的段落。");
+  view("done", "已取消，已完成段落仍保留。");
 };
 $("mic").onclick = async () => {
   view("init", "請允許使用麥克風…");
@@ -253,9 +249,9 @@ $("mic").onclick = async () => {
     $("clock").textContent = "00:00";
     $("pause").textContent = "暫停";
     dirty = true;
-    view("live", "請保持頁面在前景，灰色文字仍在辨識中。");
+    view("live", "請保持畫面開啟。");
   } catch {
-    view("idle", "無法使用麥克風。請檢查權限，或改用音檔。");
+    view("idle", "請允許麥克風權限或選擇音檔。");
   }
 };
 $("pause").onclick = () => {
@@ -264,7 +260,7 @@ $("pause").onclick = () => {
   $("name").textContent = pause ? "已暫停" : "錄音中";
   $("pause").textContent = pause ? "繼續" : "暫停";
   $("level").value = 0;
-  view(pause ? "paused" : "live", pause ? "暫停期間不記錄聲音。" : "錄音中…");
+  view(pause ? "paused" : "live", pause ? "" : "請保持畫面開啟。");
 };
 function finishAudio() {
   closeMic(recording);
@@ -274,7 +270,7 @@ function finishAudio() {
 }
 function stopRecording() {
   if (!recording) return;
-  view("finishing", "正在整理逐字稿…");
+  view("finishing", "整理中…");
   finishAudio();
   worker.postMessage({ type: "stop" });
 }
@@ -300,7 +296,7 @@ $("copy").onclick = async () => {
   const content = text();
   try {
     await navigator.clipboard.writeText(content);
-    message("已複製全文。");
+    message("已複製");
   } catch {
     const box = document.createElement("textarea");
     box.value = content;
@@ -313,7 +309,7 @@ $("copy").onclick = async () => {
   }
 };
 $("again").onclick = () => {
-  if (dirty && !confirm("開始新的一份會清除本頁文字及錄音，確定繼續？")) return;
+  if (dirty && !confirm("清除逐字稿和錄音，重新開始？")) return;
   player.pause();
   if (player.src) URL.revokeObjectURL(player.src);
   player.removeAttribute("src");

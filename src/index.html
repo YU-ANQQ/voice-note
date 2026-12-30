@@ -16,19 +16,17 @@
 </defs></svg>
 <header><h1><svg><use href="#wave"/></svg>VoiceNote</h1>
 <nav><a id="download" download="VoiceNote.html" hidden><svg><use href="#down"/></svg>下載離線版</a>
-<button id="help" aria-label="使用說明與授權">使用說明</button></nav></header>
+<button id="help" aria-label="使用說明與授權">說明</button></nav></header>
 <main>
 <section id="home">
-<h2>把聲音，寫成文字。</h2>
-<p class="privacy">語音只在你的裝置上處理，不會上傳。</p>
 <!-- iPad 檔案供應者可能未標示音訊類型，選取後交由瀏覽器解碼。 -->
 <input id="file" type="file" hidden disabled>
 <button id="drop" disabled>
 <svg viewBox="0 0 48 48"><path d="M28 4H11a3 3 0 0 0-3 3v34a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3V16H28V4l12 12M15 28v2m5-7v12m5-15v18m5-13v8m5-6v4"/></svg>
-<strong><span class="desktop">拖曳或</span>選擇音檔</strong><small>MP3 · WAV · M4A 等瀏覽器支援的格式</small>
+<strong><span class="desktop">拖曳或</span>選擇音檔</strong><small>MP3 · WAV · M4A</small>
 </button>
-<div class="or">或</div>
 <button id="mic" class="primary" disabled><svg><use href="#voice"/></svg>開始錄音</button>
+<p class="privacy">本機轉錄，音檔不上傳</p>
 </section>
 <section id="sheet" hidden>
 <div class="row"><h2 id="name"></h2><time id="clock"></time></div>
@@ -40,23 +38,17 @@
 <audio id="player" controls hidden></audio>
 <div class="actions" id="actions" hidden>
 <button id="copy" class="primary">複製全文</button><button id="txt">下載 TXT</button>
-<button id="save" hidden>儲存錄音</button><button id="again">新的一份</button>
+<button id="save" hidden>儲存錄音</button><button id="again">重新開始</button>
 </div>
 </section>
-<p role="status" id="status">正在準備本機辨識…</p>
+<p role="status" id="status">準備中…</p>
 </main>
 <dialog id="manual" aria-label="使用說明">
 <form method="dialog"><strong>使用說明</strong><button aria-label="關閉">關閉 ×</button></form>
 <img alt="離線驗證，下載檔案、中斷網路、開啟檔案、轉錄存檔" src="data:image/png;base64,@@guide@@">
-<ol>
-<li>在電腦下載 VoiceNote.html，另備一段存在本機的錄音。</li>
-<li>關閉瀏覽器，關閉 Wi-Fi 並拔掉網路線。</li>
-<li>在本機用新版 Chrome 或 Edge 開啟下載的 HTML。</li>
-<li>選擇錄音，等轉錄完成後下載 TXT，開啟確認文字。保持斷網，再關閉並重開 HTML 試一次。</li>
-</ol>
-<p>以繁體中文為主，可混用部分英文。點時間碼可回聽。錄音需允許麥克風，請保持頁面在前景。頁面不保存歷史，關閉前請先存檔。</p>
-<p>手機和平板建議透過網頁體驗，檔案預覽可能無法執行。長音檔需要較多記憶體，可分段匯入。</p>
-<details><summary>關於 VoiceNote 與授權</summary><pre>@@license@@</pre></details>
+<p>電腦用 Chrome 或 Edge 開啟 VoiceNote.html。手機、平板請用網頁版。</p>
+<p>錄音時請保持畫面開啟。點時間碼回聽。關閉前請先存檔。</p>
+<details><summary>授權與來源</summary><pre>@@license@@</pre></details>
 </dialog>
 <script type="text/plain" id="worker">@@worker@@</script>
 <script type="text/plain" id="wasm">@@wasm@@</script>
