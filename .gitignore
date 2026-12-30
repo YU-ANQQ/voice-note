@@ -1,0 +1,13 @@
+/tmp/
+/dist/
+/.upload/
+__pycache__/
+*.pyc
+*.wav
+*.mp3
+*.m4a
+.env*
+.DS_Store
+
+/third_party/tinyasr/**/target/
+/third_party/tinyasr/**/Cargo.lock
